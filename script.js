@@ -1,10 +1,15 @@
 const flowersContainer = document.getElementById("flowers");
 const butterfliesContainer = document.getElementById("butterflies");
+const birdsContainer = document.getElementById("birds");
+const creaturesContainer = document.getElementById("creatures");
+const firefliesContainer = document.getElementById("fireflies");
 const starsContainer = document.getElementById("stars");
 const particlesContainer = document.getElementById("particles");
+
 const message = document.getElementById("magicMessage");
 const bloomButton = document.getElementById("bloomButton");
 
+// FLOWER COLORS
 const flowerColors = [
     { petal: "#ff65a3", light: "#ffd2e5", glow: "#ff70b5" },
     { petal: "#e98bff", light: "#f9d5ff", glow: "#d878ff" },
@@ -13,6 +18,7 @@ const flowerColors = [
     { petal: "#ffb5d5", light: "#fff0f7", glow: "#ff9fca" }
 ];
 
+// FLOWER POSITIONS
 const flowerPositions = [
     { x: 8, height: 170, delay: 0 },
     { x: 20, height: 220, delay: 0.4 },
@@ -24,14 +30,14 @@ const flowerPositions = [
     { x: 96, height: 205, delay: 2.8 }
 ];
 
-// Create twinkling stars
+// CREATE STARS
 function createStars() {
     starsContainer.innerHTML = "";
 
     for (let i = 0; i < 100; i++) {
         const star = document.createElement("div");
-        star.className = "star";
 
+        star.className = "star";
         star.style.left = Math.random() * 100 + "%";
         star.style.top = Math.random() * 65 + "%";
         star.style.animationDelay = Math.random() * 3 + "s";
@@ -41,7 +47,7 @@ function createStars() {
     }
 }
 
-// Create one flower
+// CREATE FLOWER
 function createFlower(position, index) {
     const flower = document.createElement("div");
     flower.className = "flower";
@@ -49,11 +55,11 @@ function createFlower(position, index) {
     flower.style.left = position.x + "%";
     flower.style.animationDelay = position.delay + "s";
 
-    const stemHeight = position.height;
+    const color = flowerColors[index % flowerColors.length];
 
     const stem = document.createElement("div");
     stem.className = "stem";
-    stem.style.setProperty("--stem-height", stemHeight + "px");
+    stem.style.setProperty("--stem-height", position.height + "px");
     stem.style.animationDelay = position.delay + "s";
 
     const leftLeaf = document.createElement("div");
@@ -65,20 +71,15 @@ function createFlower(position, index) {
     const head = document.createElement("div");
     head.className = "flower-head";
 
-    const color = flowerColors[index % flowerColors.length];
-
-    head.style.setProperty("--petal", color.petal);
-    head.style.setProperty("--light", color.light);
-    head.style.setProperty("--glow", color.glow);
-
-    // Eight flower petals
     for (let i = 0; i < 8; i++) {
         const petal = document.createElement("div");
-        petal.className = "petal";
 
-        petal.style.setProperty("--angle", (i * 45) + "deg");
-        petal.style.setProperty("--delay",
-            (position.delay + 0.5 + i * 0.12) + "s");
+        petal.className = "petal";
+        petal.style.setProperty("--angle", i * 45 + "deg");
+        petal.style.setProperty(
+            "--delay",
+            (position.delay + 0.5 + i * 0.12) + "s"
+        );
 
         petal.style.setProperty("--petal", color.petal);
         petal.style.setProperty("--light", color.light);
@@ -89,7 +90,6 @@ function createFlower(position, index) {
 
     const center = document.createElement("div");
     center.className = "flower-center";
-
     center.style.animationDelay = (position.delay + 1.7) + "s";
 
     head.appendChild(center);
@@ -102,37 +102,28 @@ function createFlower(position, index) {
     return flower;
 }
 
-// Grow all flowers
-function bloomGarden() {
+// GROW FLOWERS
+function bloomFlowers() {
     flowersContainer.innerHTML = "";
-    butterfliesContainer.innerHTML = "";
-    particlesContainer.innerHTML = "";
 
     flowerPositions.forEach((position, index) => {
-        const flower = createFlower(position, index);
-        flowersContainer.appendChild(flower);
+        flowersContainer.appendChild(
+            createFlower(position, index)
+        );
     });
-
-    message.textContent = "Magic is blooming all around us... 🌸";
-
-    setTimeout(() => {
-        message.textContent = "A beautiful garden full of dreams! 💗";
-    }, 5500);
-
-    createButterflies();
 }
 
-// Create flying butterflies
+// CREATE BUTTERFLIES
 function createButterflies() {
-    const butterflyTypes = ["🦋", "🦋", "🦋", "🦋", "🦋"];
+    butterfliesContainer.innerHTML = "";
 
-    butterflyTypes.forEach((type, index) => {
+    for (let i = 0; i < 6; i++) {
         const butterfly = document.createElement("div");
 
         butterfly.className = "butterfly";
-        butterfly.textContent = type;
+        butterfly.textContent = "🦋";
 
-        butterfly.style.left = (8 + index * 18) + "%";
+        butterfly.style.left = (5 + i * 16) + "%";
         butterfly.style.top = (35 + Math.random() * 30) + "%";
 
         butterfly.style.setProperty(
@@ -152,25 +143,109 @@ function createButterflies() {
 
         butterfly.style.setProperty(
             "--delay",
-            (3 + index * 0.8) + "s"
+            (3 + i * 0.8) + "s"
         );
 
         butterfliesContainer.appendChild(butterfly);
+    }
+}
+
+// CREATE FLYING BIRDS
+function createBirds() {
+    birdsContainer.innerHTML = "";
+
+    const birdTypes = ["🐦", "🕊️", "🐤", "🐦"];
+
+    birdTypes.forEach((type, index) => {
+        const bird = document.createElement("div");
+
+        bird.className = "bird";
+        bird.textContent = type;
+
+        bird.style.setProperty(
+            "--bird-top",
+            (12 + index * 11) + "%"
+        );
+
+        bird.style.setProperty(
+            "--bird-size",
+            (22 + Math.random() * 12) + "px"
+        );
+
+        bird.style.setProperty(
+            "--bird-speed",
+            (12 + Math.random() * 9) + "s"
+        );
+
+        bird.style.setProperty(
+            "--bird-delay",
+            (-index * 3) + "s"
+        );
+
+        birdsContainer.appendChild(bird);
     });
 }
 
-// Floating magical particles
+// CREATE ANIMALS
+function createAnimals() {
+    creaturesContainer.innerHTML = "";
+
+    const animals = [
+        { name: "rabbit", emoji: "🐇", left: "12%" },
+        { name: "squirrel", emoji: "🐿️", left: "65%" },
+        { name: "hedgehog", emoji: "🦔", left: "40%" }
+    ];
+
+    animals.forEach(animal => {
+        const creature = document.createElement("div");
+
+        creature.className = "animal " + animal.name;
+        creature.textContent = animal.emoji;
+        creature.style.left = animal.left;
+
+        creaturesContainer.appendChild(creature);
+    });
+}
+
+// CREATE FIREFLIES
+function createFireflies() {
+    firefliesContainer.innerHTML = "";
+
+    for (let i = 0; i < 25; i++) {
+        const firefly = document.createElement("div");
+
+        firefly.className = "firefly";
+
+        firefly.style.left = Math.random() * 100 + "%";
+        firefly.style.top = (35 + Math.random() * 55) + "%";
+
+        firefly.style.setProperty(
+            "--speed",
+            (2 + Math.random() * 4) + "s"
+        );
+
+        firefly.style.setProperty(
+            "--delay",
+            Math.random() * 4 + "s"
+        );
+
+        firefliesContainer.appendChild(firefly);
+    }
+}
+
+// FLOATING PARTICLES
 function createParticle() {
     const particle = document.createElement("div");
 
     const symbols = ["✨", "💗", "✦", "🌸", "⋆"];
 
     particle.className = "particle";
-    particle.textContent = symbols[
-        Math.floor(Math.random() * symbols.length)
-    ];
+    particle.textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
 
     particle.style.left = Math.random() * 100 + "vw";
+
+    particle.style.fontSize = (10 + Math.random() * 12) + "px";
 
     particle.style.setProperty(
         "--duration",
@@ -184,22 +259,38 @@ function createParticle() {
 
     particlesContainer.appendChild(particle);
 
-    setTimeout(() => {
-        particle.remove();
-    }, 12000);
+    setTimeout(() => particle.remove(), 12000);
 }
 
-// Automatically create particles
+// COMPLETE MAGICAL GARDEN
+function startGarden() {
+    bloomFlowers();
+    createButterflies();
+    createBirds();
+    createAnimals();
+    createFireflies();
+
+    message.textContent = "Welcome to our magical garden... 🌸";
+
+    setTimeout(() => {
+        message.textContent =
+            "Birds are singing and flowers are blooming! 💗";
+    }, 5000);
+}
+
+// PARTICLES AUTOMATICALLY
 setInterval(createParticle, 450);
 
-// Bloom again button
+// BLOOM AGAIN BUTTON
 bloomButton.addEventListener("click", () => {
-    bloomGarden();
+    startGarden();
+
+    message.textContent = "A new magical bloom begins! 🌷";
 });
 
-// Start the magical garden
+// START WEBSITE
 createStars();
 
 setTimeout(() => {
-    bloomGarden();
+    startGarden();
 }, 800);
