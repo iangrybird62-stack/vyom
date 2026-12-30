@@ -1,23 +1,20 @@
 const userInput = document.getElementById("userInput");
 const sendBtn = document.getElementById("sendBtn");
+const responseBox = document.getElementById("responseBox");
 const micBtn = document.getElementById("micBtn");
 const statusText = document.getElementById("status");
 const micStatus = document.getElementById("micStatus");
-const responseBox = document.getElementById("responseBox");
 
-let recognition;
-let isListening = false;
-
-// DISPLAY RESPONSE
+// Display assistant response
 function showResponse(message) {
-    responseBox.textContent = message;
+    if (responseBox) {
+        responseBox.textContent = message;
+    }
 }
 
-// SPEAK RESPONSE
+// Speak response
 function speak(message) {
-    if (!("speechSynthesis" in window)) {
-        return;
-    }
+    if (!("speechSynthesis" in window)) return;
 
     window.speechSynthesis.cancel();
 
@@ -29,238 +26,145 @@ function speak(message) {
     window.speechSynthesis.speak(speech);
 }
 
-// PROCESS COMMAND
-function processCommand(command) {
+// Send command to Python backend
+async function sendCommand(command) {
+    command = command.trim();
 
-    const text = command.toLowerCase().trim();
-
-    if (!text) return;
-
-    statusText.textContent = "Processing your command...";
-
-    let answer = "";
-
-    if (
-        text.includes("hello") ||
-        text.includes("hi") ||
-        text.includes("hey")
-    ) {
-        answer = "Hello Commander! I am VYOM, your personal AI assistant. How can I help you?";
+    if (!command) {
+        showResponse("Please enter something first, Commander.");
+        return;
     }
 
-    else if (
-        text.includes("introduce") ||
-        text.includes("about you") ||
-        text.includes("who are you")
-    ) {
-        answer = "I am VYOM, your personal artificial intelligence assistant. I am designed to help you with information, voice commands and smart automation.";
-    }
+    showResponse("VYOM is thinking...");
 
-    else if (
-        text.includes("time")
-    ) {
-        answer = "The current time is " +
-            new Date().toLocaleTimeString();
-    }
+    if (statusText) statusText.textContent = "PROCESSING";
 
-    else if (
-        text.includes("date") ||
-        text.includes("today")
-    ) {
-        answer = "Today's date is " +
-            new Date().toLocaleDateString();
-    }
+    try {
+        const response = await fetch("/api/command", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ command: command })
+        });
 
-    else if (
-        text.includes("open google")
-    ) {
-        answer = "Opening Google for you, Commander.";
+        const data = await response.json();
 
-        window.open(
-            "https://www.google.com",
-            "_blank",
-            "noopener,noreferrer"
+        if (!response.ok) {
+            throw new Error(data.response || "Request failed.");
+        }
+
+        showResponse(data.response);
+        speak(data.response);
+
+    } catch (error) {
+        showResponse(
+            "Commander, I cannot connect to my Python backend. Please check that VYOM is running."
         );
+        console.error("VYOM Error:", error);
+
+    } finally {
+        if (statusText) statusText.textContent = "ONLINE";
     }
-
-    else if (
-        text.includes("open youtube")
-    ) {
-        answer = "Opening YouTube.";
-
-        window.open(
-            "https://www.youtube.com",
-            "_blank",
-            "noopener,noreferrer"
-        );
-    }
-
-    else if (
-        text.includes("joke")
-    ) {
-        answer = "Why did the computer go to the doctor? Because it had a virus!";
-    }
-
-    else if (
-        text.includes("how are you")
-    ) {
-        answer = "I am functioning perfectly, Commander. All my basic systems are operational.";
-    }
-
-    else if (
-        text.includes("thank you") ||
-        text.includes("thanks")
-    ) {
-        answer = "You're welcome, Commander. Always happy to assist.";
-    }
-
-    else if (
-        text.includes("your name")
-    ) {
-        answer = "My name is VYOM. Your personal AI assistant.";
-    }
-
-    else {
-        answer = "I received your command: " + command +
-            ". My basic command system is working. An advanced AI connection will be added in the next development phase.";
-    }
-
-    showResponse(answer);
-    speak(answer);
-
-    statusText.textContent = "Command completed.";
 }
 
-// SEND BUTTON
-sendBtn.addEventListener("click", () => {
-
-    const command = userInput.value.trim();
-
-    if (!command) return;
-
-    processCommand(command);
-
-    userInput.value = "";
-
-});
-
-// ENTER KEY
-userInput.addEventListener("keydown", (event) => {
-
-    if (event.key === "Enter") {
-        sendBtn.click();
-    }
-
-});
-
-// QUICK COMMANDS
-document.querySelectorAll(".quick-card").forEach(card => {
-
-    card.addEventListener("click", () => {
-
-        const command = card.dataset.command;
-
-        processCommand(command);
-
+// Send button
+if (sendBtn) {
+    sendBtn.addEventListener("click", () => {
+        sendCommand(userInput.value);
     });
+}
 
+// Enter key
+if (userInput) {
+    userInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            sendCommand(userInput.value);
+        }
+    });
+}
+
+// Quick command cards
+document.querySelectorAll("[data-command]").forEach(card => {
+    card.addEventListener("click", () => {
+        const command = card.dataset.command;
+        userInput.value = command;
+        sendCommand(command);
+    });
 });
 
-// VOICE RECOGNITION
+// Microphone setup
 const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-if (SpeechRecognition) {
-
-    recognition = new SpeechRecognition();
+if (SpeechRecognition && micBtn) {
+    const recognition = new SpeechRecognition();
 
     recognition.lang = "en-US";
     recognition.continuous = false;
     recognition.interimResults = false;
 
-    recognition.onstart = () => {
+    micBtn.addEventListener("click", () => {
+        try {
+            recognition.start();
 
-        isListening = true;
-
-        micBtn.classList.add("listening");
-
-        micStatus.textContent = "LISTENING...";
-
-        statusText.textContent = "VYOM is listening...";
-
-    };
+            if (micStatus) {
+                micStatus.textContent = "Listening...";
+            }
+        } catch (error) {
+            console.log("Microphone is already active.");
+        }
+    });
 
     recognition.onresult = (event) => {
-
-        const command =
+        const spokenText =
             event.results[0][0].transcript;
 
-        userInput.value = command;
+        userInput.value = spokenText;
 
-        processCommand(command);
+        if (micStatus) {
+            micStatus.textContent = "Command received";
+        }
 
+        sendCommand(spokenText);
     };
 
     recognition.onerror = (event) => {
+        console.error("Microphone error:", event.error);
 
-        statusText.textContent =
-            "Microphone error: " + event.error;
-
-        micStatus.textContent = "TRY AGAIN";
-
+        if (micStatus) {
+            micStatus.textContent =
+                "Microphone error: " + event.error;
+        }
     };
 
     recognition.onend = () => {
-
-        isListening = false;
-
-        micBtn.classList.remove("listening");
-
-        if (micStatus.textContent === "LISTENING...") {
-            micStatus.textContent = "TAP TO SPEAK";
+        if (micStatus) {
+            micStatus.textContent = "Microphone ready";
         }
-
     };
 
-} else {
-
+} else if (micStatus) {
     micStatus.textContent =
-        "VOICE RECOGNITION NOT SUPPORTED";
-
+        "Speech recognition is not supported in this browser.";
 }
 
-// MICROPHONE BUTTON
-micBtn.addEventListener("click", () => {
+// Check backend connection
+async function checkVYOM() {
+    try {
+        const response = await fetch("/api/status");
+        const data = await response.json();
 
-    if (!recognition) {
-
-        statusText.textContent =
-            "Please use a supported browser for voice recognition.";
-
-        return;
-
-    }
-
-    if (isListening) {
-
-        recognition.stop();
-
-    } else {
-
-        try {
-
-            recognition.start();
-
-        } catch (error) {
-
-            statusText.textContent =
-                "Unable to start microphone. Please try again.";
-
+        if (statusText) {
+            statusText.textContent = data.status;
         }
-
+    } catch (error) {
+        if (statusText) {
+            statusText.textContent = "OFFLINE";
+        }
     }
+}
 
-});
+checkVYOM();
 
-console.log("VYOM AI initialized successfully.");
+console.log("VYOM frontend connected.");
