@@ -1,99 +1,124 @@
 from flask import Flask, jsonify, request, send_from_directory
 from datetime import datetime
-import webbrowser
+from urllib.request import Request, urlopen
+from urllib.error import URLError
+import json
 import os
-
-# VYOM AI BACKEND
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
 
+OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+MODEL = "qwen2.5:1.5b"
 
-# HOME PAGE
+
 @app.route("/")
 def home():
     return send_from_directory(BASE_DIR, "index.html")
 
 
-# CSS FILE
 @app.route("/style.css")
 def css():
     return send_from_directory(BASE_DIR, "style.css")
 
 
-# JAVASCRIPT FILE
 @app.route("/script.js")
 def javascript():
     return send_from_directory(BASE_DIR, "script.js")
 
 
-# SYSTEM STATUS
 @app.route("/api/status")
-def system_status():
-
+def status():
     return jsonify({
         "name": "VYOM",
         "status": "ONLINE",
-        "message": "VYOM AI system is running successfully.",
-        "time": datetime.now().strftime("%I:%M:%S %p"),
-        "date": datetime.now().strftime("%d-%m-%Y")
+        "time": datetime.now().strftime("%I:%M:%S %p")
     })
 
 
-# AI COMMAND API
-@app.route("/api/command", methods=["POST"])
-def process_command():
+@app.route("/api/chat", methods=["POST"])
+def chat():
 
     data = request.get_json(silent=True) or {}
+    messages = data.get("messages", [])
 
-    command = data.get("command", "").strip().lower()
+    if not messages:
+        return jsonify({"error": "Please enter a message."}), 400
 
-    if not command:
-        return jsonify({
-            "success": False,
-            "response": "Please enter a command."
-        }), 400
+    safe_messages = [{
+        "role": "system",
+        "content": (
+            "You are VYOM, a helpful, intelligent personal AI assistant. "
+            "Address the user as Commander occasionally. "
+            "Answer clearly, naturally and helpfully."
+        )
+    }]
 
-    if "hello" in command or "hi" in command:
-        answer = "Hello Commander! VYOM is ready to assist you."
+    for message in messages[-20:]:
+        role = message.get("role")
+        content = message.get("content")
 
-    elif "your name" in command or "who are you" in command:
-        answer = "I am VYOM, your personal artificial intelligence assistant."
+        if role not in ("user", "assistant"):
+            continue
 
-    elif "time" in command:
-        answer = "The current time is " + datetime.now().strftime("%I:%M %p")
+        if not isinstance(content, str):
+            continue
 
-    elif "date" in command:
-        answer = "Today's date is " + datetime.now().strftime("%d %B %Y")
+        safe_messages.append({
+            "role": role,
+            "content": content[:8000]
+        })
 
-    elif "open google" in command:
-        answer = "Google command received. Use the dashboard to open Google."
+    payload = {
+        "model": MODEL,
+        "messages": safe_messages,
+        "stream": False
+    }
 
-    elif "open youtube" in command:
-        answer = "YouTube command received. Use the dashboard to open YouTube."
+    try:
+        body = json.dumps(payload).encode("utf-8")
 
-    else:
-        answer = (
-            "Commander, I received your command: "
-            + command
-            + ". Advanced AI integration is coming soon."
+        req = Request(
+            OLLAMA_URL,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST"
         )
 
-    return jsonify({
-        "success": True,
-        "assistant": "VYOM",
-        "response": answer
-    })
+        with urlopen(req, timeout=180) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        reply = result.get("message", {}).get("content", "")
+
+        if not reply:
+            raise ValueError("The AI returned an empty response.")
+
+        return jsonify({
+            "success": True,
+            "assistant": "VYOM",
+            "reply": reply
+        })
+
+    except URLError:
+        return jsonify({
+            "error": (
+                "Cannot connect to Ollama. "
+                "Please start Ollama and download the AI model."
+            )
+        }), 503
+
+    except Exception as error:
+        return jsonify({
+            "error": str(error)
+        }), 500
 
 
-# RUN VYOM
 if __name__ == "__main__":
-
     print("\n================================")
     print("       VYOM AI INITIALIZED")
     print("================================")
-    print("Status: ONLINE")
+    print("AI Model:", MODEL)
     print("Dashboard: http://127.0.0.1:5000")
     print("================================\n")
 
