@@ -3,175 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050914">
-
-    <title>VYOM AI | Personal Intelligence</title>
-
-    <link rel="stylesheet" href="style.css">
+    <title>VYOM AI Assistant</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
 
-    <div class="app">
+<div class="app">
+    <aside class="sidebar">
+        <h2>✦ VYOM</h2>
+        <p>PERSONAL AI SYSTEM</p>
+        <div class="side-status">
+            <span class="dot"></span> SYSTEM READY
+        </div>
+        <p class="side-info">Local AI powered by Ollama</p>
+    </aside>
 
-        <aside class="sidebar">
+    <main class="main">
+        <header>
+            <div>
+                <h1>VYOM AI</h1>
+                <p>Your personal intelligent assistant</p>
+            </div>
+            <span id="status" class="status">CONNECTING</span>
+        </header>
 
-            <div class="brand">
-                <div class="brand-logo">V</div>
-                <div>
-                    <h2>VYOM</h2>
-                    <span>ARTIFICIAL INTELLIGENCE</span>
+        <section class="hero">
+            <div class="orb">
+                <div class="orb-inner">V</div>
+            </div>
+            <h2>Hello, Commander.</h2>
+            <p>Your AI assistant is ready.</p>
+        </section>
+
+        <section class="chat">
+            <div id="chatBox" class="chat-box">
+                <div class="message assistant">
+                    Hello Commander! I am VYOM. What can I help you with?
                 </div>
             </div>
 
-            <div class="menu">
-                <p>MAIN MENU</p>
-                <button class="menu-btn active">⌂ Dashboard</button>
-                <button class="menu-btn">◉ AI Assistant</button>
-                <button class="menu-btn">◷ Conversations</button>
-                <button class="menu-btn">⌘ System Monitor</button>
-                <button class="menu-btn">⚙ Settings</button>
+            <div class="input-area">
+                <input
+                    id="userInput"
+                    type="text"
+                    placeholder="Ask VYOM anything..."
+                    autocomplete="off"
+                >
+                <button id="micBtn" title="Speak">🎙</button>
+                <button id="sendBtn">SEND ➤</button>
             </div>
 
-            <div class="sidebar-footer">
-                <div class="avatar">V</div>
-                <div>
-                    <strong>COMMANDER</strong>
-                    <small>Administrator</small>
-                </div>
-            </div>
+            <p id="micStatus">Microphone ready</p>
+        </section>
 
-        </aside>
+        <section class="quick-actions">
+            <button data-command="Introduce yourself">Who are you?</button>
+            <button data-command="Tell me a joke">Tell me a joke</button>
+            <button data-command="What can you do?">Your abilities</button>
+            <button data-command="Explain artificial intelligence simply">Explain AI</button>
+        </section>
 
-        <main class="main">
+        <footer>VYOM • PERSONAL AI INTELLIGENCE SYSTEM</footer>
+    </main>
+</div>
 
-            <header class="topbar">
-                <div>
-                    <span class="eyebrow">PERSONAL INTELLIGENCE SYSTEM</span>
-                    <h2>Command Center</h2>
-                </div>
-
-                <div class="online-status">
-                    <span class="online-dot"></span>
-                    SYSTEM ONLINE
-                </div>
-            </header>
-
-            <section class="welcome">
-                <span class="eyebrow">WELCOME BACK, COMMANDER</span>
-
-                <h1>
-                    The future is <span>intelligent.</span>
-                </h1>
-
-                <p>
-                    I am VYOM, your personal AI assistant.
-                    Your intelligence system is ready.
-                </p>
-            </section>
-
-            <section class="core-section">
-
-                <div class="core">
-
-                    <div class="orbit orbit-one"></div>
-                    <div class="orbit orbit-two"></div>
-                    <div class="orbit orbit-three"></div>
-
-                    <div class="core-inner">
-                        <span>V</span>
-                    </div>
-
-                </div>
-
-                <h2>VYOM AI CORE</h2>
-
-                <p id="status">Awaiting your command...</p>
-
-                <button id="micBtn" class="mic-btn" aria-label="Start voice input">
-                    🎙
-                </button>
-
-                <small id="micStatus">TAP TO SPEAK</small>
-
-            </section>
-
-            <section class="command-section">
-
-                <div class="command-box">
-
-                    <input
-                        type="text"
-                        id="userInput"
-                        placeholder="Ask VYOM anything..."
-                        autocomplete="off"
-                    >
-
-                    <button id="sendBtn">SEND ➤</button>
-
-                </div>
-
-            </section>
-
-            <section class="quick-section">
-
-                <h3>QUICK COMMANDS</h3>
-
-                <div class="quick-grid">
-
-                    <button class="quick-card" data-command="Introduce yourself">
-                        <span>◈</span>
-                        <strong>About VYOM</strong>
-                        <small>Meet your assistant</small>
-                    </button>
-
-                    <button class="quick-card" data-command="What is the time?">
-                        <span>◷</span>
-                        <strong>Time</strong>
-                        <small>Current time</small>
-                    </button>
-
-                    <button class="quick-card" data-command="Open Google">
-                        <span>◎</span>
-                        <strong>Google</strong>
-                        <small>Open website</small>
-                    </button>
-
-                    <button class="quick-card" data-command="Tell me a joke">
-                        <span>✧</span>
-                        <strong>Entertainment</strong>
-                        <small>Surprise me</small>
-                    </button>
-
-                </div>
-
-            </section>
-
-            <section class="response-section">
-
-                <div class="response-heading">
-                    <h3>VYOM RESPONSE</h3>
-                    <span>LIVE OUTPUT</span>
-                </div>
-
-                <div id="responseBox">
-                    <p>
-                        Greetings, Commander. VYOM is initialized
-                        and waiting for instructions.
-                    </p>
-                </div>
-
-            </section>
-
-            <footer>
-                VYOM AI © 2026 | PERSONAL INTELLIGENCE SYSTEM
-            </footer>
-
-        </main>
-
-    </div>
-
-    <script src="script.js"></script>
-
+<script src="/script.js"></script>
 </body>
 </html>
